@@ -1,0 +1,51 @@
+## Key Formulas
+
+- Characteristic polynomial (subset form):
+  $$
+  \chi_{\mathrm{M}}(\lambda) = \sum_{I \subseteq E} (-1)^{|I|} \lambda^{\operatorname{crk}(I)}.
+  $$
+
+- Characteristic polynomial (flat form):
+  $$
+  \chi_{\mathrm{M}}(\lambda) = \sum_{F \text{ flat}} \mu_{\mathrm{M}}(\varnothing, F)\,\lambda^{\operatorname{crk}(F)}.
+  $$
+
+- Reduced characteristic polynomial and flag coefficients:
+  $$
+  \overline{\chi}_{\mathrm{M}}(\lambda) = \frac{\chi_{\mathrm{M}}(\lambda)}{\lambda - 1}
+  = \sum_{k=0}^{r} (-1)^k \mu^k(\mathrm{M})\,\lambda^{r-k},
+  \qquad
+  \mu^k(\mathrm{M}) = |\mathrm{D}_k(\mathrm{M})|.
+  $$
+
+- Chow ring presentation (Feichtner–Yuzvinsky):
+  $$
+  A^*(\mathrm{M}) = S_{\mathrm{M}}/(I_{\mathrm{M}} + J_{\mathrm{M}}),
+  \qquad
+  S_{\mathrm{M}} = \mathbb{R}[x_F \mid F \text{ nonempty proper flat}],
+  $$
+  $$
+  I_{\mathrm{M}} = \langle x_{F_1}x_{F_2} \mid F_1, F_2 \text{ incomparable flats} \rangle,
+  \qquad
+  J_{\mathrm{M}} = \left\langle \sum_{i \in F} x_F - \sum_{j \in F} x_F \;\middle|\; i \neq j \in E \right\rangle.
+  $$
+
+- Distinguished divisor classes:
+  $$
+  \alpha_{\mathrm{M}} = \sum_{i \in F} x_F,
+  \qquad
+  \beta_{\mathrm{M}} = \sum_{i \notin F} x_F,
+  $$
+  where the sums run over nonempty proper flats $F$ and are independent of the chosen element $i \in E$.
+
+- Degree map and intersection pairing:
+  $$
+  \deg \colon A^r(\mathrm{M}) \longrightarrow \mathbb{Z},
+  \qquad
+  \deg(x_{F_1}\cdots x_{F_r}) = 1 \text{ for every maximal flag } \varnothing \subsetneq F_1 \subsetneq \cdots \subsetneq F_r \subsetneq E.
+  $$
+
+- Hodge–Riemann realisation of the reduced characteristic polynomial:
+  $$
+  \mu^k(\mathrm{M}) = \deg\!\left(\alpha_{\mathrm{M}}^{\,r-k} \beta_{\mathrm{M}}^{\,k}\right) \quad \text{for } 0 \leq k \leq r.
+  $$

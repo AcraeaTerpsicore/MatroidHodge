@@ -1,0 +1,75 @@
+(*
+  Test runner for MatroidHodge package.
+*)
+
+Get[FileNameJoin[{DirectoryName[$ScriptCommandLine[[1]]], "..", "src", "MatroidHodge", "MatroidHodge.wl"}]];
+
+uniformBases = Subsets[Range[0, 3], {3}];
+uniformM = MatroidFromBases[uniformBases];
+ground = uniformM["GroundSet"];
+
+chiBySubsetDefinition[\[Lambda]_] :=
+  Total[(-1)^Length[#] \[Lambda]^(MatroidRank[uniformM, ground] - MatroidRank[uniformM, #]) & /@
+    Subsets[ground]];
+flagCounts = Table[Length[MatroidInitialDescendingFlags[uniformM, k]], {k, 0, uniformM["Rank"] - 1}];
+
+linearRelationCount[presentation_] := Module[{pairs},
+  pairs = Subsets[ground, {2}];
+  Length[presentation["LinearRelations"]] == Length[pairs]
+];
+
+tests = {
+  VerificationTest[MatroidRank[uniformM, ground] == 3, True, TestID -> "Rank of ground set"],
+  VerificationTest[MatroidClosure[uniformM, {0, 1}] == {0, 1}, True, TestID -> "Closure of independent set"],
+  VerificationTest[
+    Sort[MatroidFlats[uniformM]] == Sort[{{}, {0}, {1}, {2}, {3}, {0, 1}, {0, 2}, {0, 3}, {1, 2}, {1, 3}, {2, 3}, {0, 1, 2, 3}}],
+    True,
+    TestID -> "Flats enumeration"
+  ],
+  VerificationTest[
+    And @@ (MatroidCharacteristicPolynomial[uniformM, #] == chiBySubsetDefinition[#] & /@ Range[1, 4]),
+    True,
+    TestID -> "Characteristic polynomial agreement"
+  ],
+  VerificationTest[
+    MatroidMuSequence[uniformM] == flagCounts,
+    True,
+    TestID -> "Mu sequence via flags"
+  ],
+  VerificationTest[
+    MatroidAlphaMuAgreementQ[uniformM],
+    True,
+    TestID -> "Alpha/Beta degrees match mu"
+  ],
+  VerificationTest[
+    (MatroidLogConcavityReport[uniformM]["MuLogConcaveQ"] && MatroidLogConcavityReport[uniformM]["IndependentLogConcaveQ"]),
+    True,
+    TestID -> "Log-concavity report"
+  ],
+  VerificationTest[
+    StrictlySubmodularQ[(Length[#] (Length[ground] - Length[#])) &, ground],
+    True,
+    TestID -> "Strict submodularity check"
+  ],
+  VerificationTest[
+    With[{presentation = MatroidChowRingPresentation[uniformM]},
+      Length[presentation["Variables"]] == Length[MatroidNonemptyProperFlats[uniformM]] &&
+      linearRelationCount[presentation]
+    ],
+    True,
+    TestID -> "Chow ring presentation dimensions"
+  ],
+  VerificationTest[
+    SequenceLogConcaveQ[MatroidIndependentSetCounts[uniformM]],
+    True,
+    TestID -> "Independent counts log-concave"
+  ]
+};
+
+report = TestReport[tests];
+Print[report];
+
+If[report["TestsFailed"] == 0,
+  Exit[0],
+  Exit[1]
+];

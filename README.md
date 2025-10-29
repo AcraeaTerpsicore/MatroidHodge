@@ -1,0 +1,54 @@
+# MatroidHodge
+
+This project provides a Wolfram Language implementation of the combinatorial Hodge theory constructions developed in *Hodge theory for combinatorial geometries* (arXiv:1511.02888). It supplements the reference text with executable code that:
+
+- models loopless matroids from bases or abstract rank functions;
+- enumerates flats, independent sets, closures, and characteristic polynomials;
+- computes the reduced characteristic polynomial coefficients via initial descending flags;
+- assembles the Feichtner–Yuzvinsky Chow ring presentation and checks log-concavity certificates;
+- links the intersection products $\deg(\alpha_\mathrm{M}^{r-k}\beta_\mathrm{M}^k)$ to the reduced characteristic polynomial coefficients.
+
+## Repository layout
+
+- `src/MatroidHodge/MatroidHodge.wl` – main package source.
+- `tests/RunTests.wls` – automated regression tests executed with `wolframscript`.
+- `docs/` – auxiliary documentation assets (currently unused).
+- `reference_paper/` – original LaTeX source of the reference article (ignored by version control).
+- Top-level Markdown files: `FORMULAS.md`, `TEST_SUMMARY.md`, and this README.
+
+## Getting started
+
+1. Ensure Mathematica or the standalone `wolframscript` executable is available. On this workstation the executable lives at  
+   `D:\Software\Wolfram Research\Mathematica\14.0\wolframscript.exe`.
+2. Load the package in a Mathematica session:
+   ```wolfram
+   Get["/path/to/repo/src/MatroidHodge/MatroidHodge.wl"];
+   ```
+   or via `wolframscript`:
+   ```bash
+   "/mnt/d/Software/Wolfram Research/Mathematica/14.0/wolframscript.exe" -code 'Get["/mnt/d/ExplorerDownload/arXiv-1511.02888v2/src/MatroidHodge/MatroidHodge.wl"];'
+   ```
+3. Construct matroids and evaluate invariants, for example:
+   ```wolfram
+   bases = Subsets[Range[0, 3], {3}];
+   m = MatroidFromBases[bases];
+   MatroidMuSequence[m]
+   ```
+
+## Running the automated test suite
+
+Execute the `RunTests.wls` script using `wolframscript`:
+
+```bash
+"/mnt/d/Software/Wolfram Research/Mathematica/14.0/wolframscript.exe" -script tests/RunTests.wls
+```
+
+All tests should succeed; refer to `TEST_SUMMARY.md` for a synopsis.
+
+## Notes
+
+- The code targets small to medium ground sets; algorithms such as flag enumeration use combinatorial search that scales exponentially with the number of flats.
+- `MatroidInitialDescendingFlags` follows the initial/descending flag definition from the paper, filtering chains by rank increments and strictly decreasing minima.
+- The Chow ring presentation mirrors the Feichtner–Yuzvinsky generators and relations and is delivered as symbolic data suitable for downstream algebraic manipulation.
+
+For additional formal statements, see the formulas collected in `FORMULAS.md`.
