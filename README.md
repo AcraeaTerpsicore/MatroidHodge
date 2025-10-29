@@ -58,6 +58,7 @@ All tests should succeed; refer to `TEST_SUMMARY.md` for a synopsis.
 - `MatroidInitialDescendingFlags` follows the initial/descending flag definition from the paper, filtering chains by rank increments and strictly decreasing minima.
 - The Chow ring presentation mirrors the Feichtner–Yuzvinsky generators and relations and is delivered as symbolic data suitable for downstream algebraic manipulation.
 - `MatroidChowRingDegree` accepts monomials supplied as lists, exponent associations, or symbolic expressions built from `MatroidChowGenerator[flat]`. It returns $1$ precisely for top-degree chains forming maximal flags and $0$ otherwise, enabling quick verification of intersection numbers.
+- Numerical verification routines for Poincaré duality, hard Lefschetz, and Hodge–Riemann relations are not yet available; they remain on the roadmap described below.
 
 For additional formal statements, see the formulas collected in `FORMULAS.md`.
 
