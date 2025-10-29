@@ -48,6 +48,8 @@ MatroidDirectSum::usage =
   "MatroidDirectSum[m1, m2] returns the direct sum of two matroids with disjoint ground sets.";
 MatroidCharacteristicPolynomialRecursive::usage =
   "MatroidCharacteristicPolynomialRecursive[matroid, \[Lambda]] computes the characteristic polynomial via deletion–contraction recursion.";
+MatroidChowRingDegree::usage =
+  "MatroidChowRingDegree[matroid, monomial] evaluates the top-degree intersection number for a monomial in the Chow ring generators.";
 StrictlySubmodularQ::usage =
   "StrictlySubmodularQ[f, groundSet] tests whether f satisfies strict submodularity on incomparable subsets.";
 SequenceLogConcaveQ::usage =
@@ -65,7 +67,8 @@ ClearAll[
   normalizeSubset, validateGroundElements, ensureLooplessRank,
   bergmanRayVector, nestedFlagQ,
   newMatroidFromRankFunction,
-  loopElements, coloopElements
+  loopElements, coloopElements,
+  matroidMonomialFactors
 ];
 
 normalizeSubset[subset_, ground_] :=
@@ -373,11 +376,6 @@ MatroidDirectSum[m1_Association, m2_Association] :=
 
 MatroidDirectSum::overlap = "Matroid ground sets overlap on `1`; direct sum requires disjoint sets.";
 
-withElementList[matroid_Association, expr_] :=
-  Module[{ground = matroid["GroundSet"]},
-    expr /. elementListComplement -> (Complement[ground, {##}] &)
-  ];
-
 loopElements[matroid_Association] :=
   Select[matroid["GroundSet"], MatroidRank[matroid, {#}] == 0 &];
 
@@ -400,6 +398,49 @@ MatroidCharacteristicPolynomialRecursive[matroid_Association, lambda_] :=
     MatroidCharacteristicPolynomialRecursive[MatroidDelete[matroid, {e}], lambda] -
       MatroidCharacteristicPolynomialRecursive[MatroidContract[matroid, {e}], lambda]
   ];
+
+matroidMonomialFactors[matroid_Association, monomial_] :=
+  Which[
+    ListQ[monomial], monomial,
+    AssociationQ[monomial],
+      If[!VectorQ[Values[monomial], (IntegerQ[#] && # >= 0) &],
+        Message[MatroidChowRingDegree::exp, Keys[Select[monomial, ! (IntegerQ[#] && # >= 0) &]]];
+        Return[$Failed]
+      ];
+      Flatten[
+        Table[#,
+          {monomial[#]}
+        ] & /@ Keys[monomial],
+        1
+      ],
+    True,
+      Message[MatroidChowRingDegree::arg];
+      $Failed
+  ];
+
+MatroidChowRingDegree[matroid_Association, monomial_] :=
+  Module[{flats = MatroidNonemptyProperFlats[matroid], r = matroid["Rank"] - 1,
+    factors, ordered},
+    factors = matroidMonomialFactors[matroid, monomial];
+    If[factors === $Failed, Return[$Failed]];
+    If[r == 0, Return[1]];
+    If[Length[factors] =!= r, Return[0]];
+    If[!AllTrue[factors, MemberQ[flats, #] &],
+      Message[MatroidChowRingDegree::flat, Select[factors, ! MemberQ[flats, #] &]];
+      Return[$Failed]
+    ];
+    ordered = SortBy[factors, {MatroidRank[matroid, #] &, Length, Identity}];
+    If[Length[DeleteDuplicates[ordered]] =!= Length[ordered], Return[0]];
+    If[!And @@ Thread[Most[ordered] \[Subset] Rest[ordered]], Return[0]];
+    If[And @@ Table[MatroidRank[matroid, ordered[[i]]] == i, {i, r}],
+      1,
+      0
+    ]
+  ];
+
+MatroidChowRingDegree::arg = "Monomial must be provided as a list of flats or as an association mapping flats to integer exponents.";
+MatroidChowRingDegree::flat = "Entries `1` are not nonempty proper flats of the matroid.";
+MatroidChowRingDegree::exp = "Exponents for flats `1` must be nonnegative integers.";
 
 StrictlySubmodularQ[f_, ground_List] :=
   Module[{subsets, incomparablePairs},

@@ -69,6 +69,21 @@ tests = {
     TestID -> "Piecewise linear alpha/beta values"
   ],
   VerificationTest[
+    MatroidChowRingDegree[uniformM, {{0}, {0, 1}}] == 1,
+    True,
+    TestID -> "Chow ring degree for flag monomial"
+  ],
+  VerificationTest[
+    MatroidChowRingDegree[uniformM, {{0}, {0}}] == 0,
+    True,
+    TestID -> "Chow ring degree detects nilpotence"
+  ],
+  VerificationTest[
+    MatroidChowRingDegree[uniformM, <|{0} -> 1, {0, 2} -> 1|>] == 1,
+    True,
+    TestID -> "Chow ring degree association input"
+  ],
+  VerificationTest[
     Simplify[MatroidCharacteristicPolynomialRecursive[uniformM, \[Lambda]] - MatroidCharacteristicPolynomial[uniformM, \[Lambda]]] == 0,
     True,
     TestID -> "Characteristic polynomial via recursion"

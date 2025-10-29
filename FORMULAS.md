@@ -45,6 +45,8 @@
   \deg(x_{F_1}\cdots x_{F_r}) = 1 \text{ for every maximal flag } \varnothing \subsetneq F_1 \subsetneq \cdots \subsetneq F_r \subsetneq E.
   $$
 
+- The product $x_{F_1}\cdots x_{F_r}$ has nonzero degree if and only if the flats form an initial descending flag with $\operatorname{rk}(F_i)=i$ for all $i$, in which case the degree equals $1$.
+
 - Hodge–Riemann realisation of the reduced characteristic polynomial:
   $$
   \mu^k(\mathrm{M}) = \deg\!\left(\alpha_{\mathrm{M}}^{\,r-k} \beta_{\mathrm{M}}^{\,k}\right) \quad \text{for } 0 \leq k \leq r.

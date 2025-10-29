@@ -8,6 +8,7 @@ This project provides a Wolfram Language implementation of the combinatorial Hod
 - assembles the Feichtner–Yuzvinsky Chow ring presentation and checks log-concavity certificates;
 - constructs the Bergman fan: rays, cones, Minkowski weights, and α/β piecewise-linear classes;
 - supports minors (restriction, deletion, contraction), truncations, and direct sums with deletion–contraction characteristic polynomial recurrences;
+- evaluates top-degree intersection numbers via the degree map for monomials in the Chow ring generators;
 - links the intersection products $\deg(\alpha_\mathrm{M}^{r-k}\beta_\mathrm{M}^k)$ to the reduced characteristic polynomial coefficients.
 
 ## Repository layout
@@ -52,6 +53,7 @@ All tests should succeed; refer to `TEST_SUMMARY.md` for a synopsis.
 - The code targets small to medium ground sets; algorithms such as flag enumeration use combinatorial search that scales exponentially with the number of flats.
 - `MatroidInitialDescendingFlags` follows the initial/descending flag definition from the paper, filtering chains by rank increments and strictly decreasing minima.
 - The Chow ring presentation mirrors the Feichtner–Yuzvinsky generators and relations and is delivered as symbolic data suitable for downstream algebraic manipulation.
+- `MatroidChowRingDegree` evaluates generator monomials; it returns $1$ precisely for top-degree chains forming maximal flags and $0$ otherwise.
 
 For additional formal statements, see the formulas collected in `FORMULAS.md`.
 
