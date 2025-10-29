@@ -7,6 +7,7 @@ This project provides a Wolfram Language implementation of the combinatorial Hod
 - computes the reduced characteristic polynomial coefficients via initial descending flags;
 - assembles the Feichtner–Yuzvinsky Chow ring presentation and checks log-concavity certificates;
 - constructs the Bergman fan: rays, cones, Minkowski weights, and α/β piecewise-linear classes;
+- supports minors (restriction, deletion, contraction), truncations, and direct sums with deletion–contraction characteristic polynomial recurrences;
 - links the intersection products $\deg(\alpha_\mathrm{M}^{r-k}\beta_\mathrm{M}^k)$ to the reduced characteristic polynomial coefficients.
 
 ## Repository layout
@@ -58,7 +59,6 @@ For additional formal statements, see the formulas collected in `FORMULAS.md`.
 
 - Add verification routines for Poincaré duality, hard Lefschetz, and Hodge–Riemann relations (Sections 6–8) via numerical linear algebra.
 - Support α/β nef cone exploration, including testing amplifier cones and convex representatives (Section 9).
-- Provide characteristic polynomial computations for minors, truncations, and direct sums alongside deletion–contraction recurrences.
 - Expose intersection number evaluation using the degree map for arbitrary monomials in the Chow ring presentation.
 - Automate the reduced characteristic polynomial identification with intersection products for varying matroid families.
 - Encode tropical intersection operations on the Bergman fan to recover additional Minkowski weights and products.

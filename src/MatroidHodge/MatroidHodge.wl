@@ -34,6 +34,20 @@ MatroidBergmanMinkowskiWeight::usage =
   "MatroidBergmanMinkowskiWeight[matroid] gives the fundamental Minkowski weight on maximal cones.";
 MatroidPiecewiseLinearClass::usage =
   "MatroidPiecewiseLinearClass[matroid, type, element] returns a ray-wise description of the α/β piecewise linear classes.";
+MatroidRestriction::usage =
+  "MatroidRestriction[matroid, subset] returns the restriction of the matroid to the given subset.";
+MatroidDelete::usage =
+  "MatroidDelete[matroid, elements] deletes the specified element(s) from the matroid.";
+MatroidContract::usage =
+  "MatroidContract[matroid, elements] contracts the specified element(s).";
+MatroidMinor::usage =
+  "MatroidMinor[matroid, deleteSet, contractSet] forms the minor obtained by deleting deleteSet and contracting contractSet.";
+MatroidTruncation::usage =
+  "MatroidTruncation[matroid, newRank] returns the truncation of the matroid to rank newRank.";
+MatroidDirectSum::usage =
+  "MatroidDirectSum[m1, m2] returns the direct sum of two matroids with disjoint ground sets.";
+MatroidCharacteristicPolynomialRecursive::usage =
+  "MatroidCharacteristicPolynomialRecursive[matroid, \[Lambda]] computes the characteristic polynomial via deletion–contraction recursion.";
 StrictlySubmodularQ::usage =
   "StrictlySubmodularQ[f, groundSet] tests whether f satisfies strict submodularity on incomparable subsets.";
 SequenceLogConcaveQ::usage =
@@ -49,7 +63,9 @@ Begin["`Private`"];
 
 ClearAll[
   normalizeSubset, validateGroundElements, ensureLooplessRank,
-  bergmanRayVector, nestedFlagQ
+  bergmanRayVector, nestedFlagQ,
+  newMatroidFromRankFunction,
+  loopElements, coloopElements
 ];
 
 normalizeSubset[subset_, ground_] :=
@@ -71,6 +87,17 @@ ensureLooplessRank[rankFun_, ground_] :=
       Message[MatroidFromRankFunction::loop, loops];
       Throw[$Failed]
     ];
+  ];
+
+newMatroidFromRankFunction[ground_List, rankFun_] :=
+  Module[{wrapped},
+    wrapped[subset_List] := rankFun[normalizeSubset[subset, ground]];
+    ensureLooplessRank[wrapped, ground];
+    <|
+      "GroundSet" -> ground,
+      "RankFunction" -> wrapped,
+      "Rank" -> wrapped[ground]
+    |>
   ];
 
 MatroidFromBases[bases_List] :=
@@ -286,6 +313,93 @@ MatroidPiecewiseLinearClass[matroid_Association, type_: "Alpha", element_: Autom
 
 MatroidPiecewiseLinearClass::elem = "Element `1` is not in the ground set.";
 MatroidPiecewiseLinearClass::type = "Unsupported class type `1`. Use \"Alpha\" or \"Beta\".";
+
+MatroidRestriction[matroid_Association, subset_List] :=
+  Module[{ground = matroid["GroundSet"], keep},
+    keep = normalizeSubset[subset, ground];
+    newMatroidFromRankFunction[keep, MatroidRank[matroid, #] &]
+  ];
+
+MatroidDelete[matroid_Association, elements_] :=
+  Module[{ground = matroid["GroundSet"], deleteSet, keep},
+    deleteSet = normalizeSubset[Flatten@{elements}, ground];
+    keep = Complement[ground, deleteSet];
+    MatroidRestriction[matroid, keep]
+  ];
+
+MatroidContract[matroid_Association, elements_] :=
+  Module[{ground = matroid["GroundSet"], contractSet, keep},
+    contractSet = normalizeSubset[Flatten@{elements}, ground];
+    keep = Complement[ground, contractSet];
+    newMatroidFromRankFunction[
+      keep,
+      (MatroidRank[matroid, Union[#, contractSet]] - MatroidRank[matroid, contractSet]) &
+    ]
+  ];
+
+MatroidMinor[matroid_Association, delete_List: {}, contract_List: {}] :=
+  MatroidContract[MatroidDelete[matroid, delete], contract];
+
+MatroidTruncation[matroid_Association, newRank_: Automatic] :=
+  Module[{target = If[newRank === Automatic, matroid["Rank"] - 1, newRank], ground = matroid["GroundSet"]},
+    If[target < 0 || target > matroid["Rank"],
+      Message[MatroidTruncation::rank, target];
+      Return[$Failed]
+    ];
+    newMatroidFromRankFunction[
+      ground,
+      Min[MatroidRank[matroid, #], target] &
+    ]
+  ];
+
+MatroidTruncation::rank = "Requested rank `1` is outside the valid range.";
+
+MatroidDirectSum[m1_Association, m2_Association] :=
+  Module[{ground1 = m1["GroundSet"], ground2 = m2["GroundSet"], overlap, ground},
+    overlap = Intersection[ground1, ground2];
+    If[overlap =!= {},
+      Message[MatroidDirectSum::overlap, overlap];
+      Return[$Failed]
+    ];
+    ground = Join[ground1, ground2];
+    newMatroidFromRankFunction[
+      ground,
+      Function[sub,
+        MatroidRank[m1, Intersection[sub, ground1]] +
+        MatroidRank[m2, Intersection[sub, ground2]]
+      ]
+    ]
+  ];
+
+MatroidDirectSum::overlap = "Matroid ground sets overlap on `1`; direct sum requires disjoint sets.";
+
+withElementList[matroid_Association, expr_] :=
+  Module[{ground = matroid["GroundSet"]},
+    expr /. elementListComplement -> (Complement[ground, {##}] &)
+  ];
+
+loopElements[matroid_Association] :=
+  Select[matroid["GroundSet"], MatroidRank[matroid, {#}] == 0 &];
+
+coloopElements[matroid_Association] :=
+  Module[{ground = matroid["GroundSet"]},
+    Select[ground, MatroidRank[matroid, ground] - MatroidRank[MatroidDelete[matroid, {#}], Complement[ground, {#}]] == 1 &]
+  ];
+
+MatroidCharacteristicPolynomialRecursive[matroid_Association, lambda_] :=
+  Module[{ground = matroid["GroundSet"], loops, coloops, e},
+    If[ground === {}, Return[1]];
+    loops = loopElements[matroid];
+    If[loops =!= {}, Return[MatroidCharacteristicPolynomialRecursive[MatroidDelete[matroid, First[loops]], lambda]]];
+    coloops = coloopElements[matroid];
+    If[coloops =!= {},
+      e = First[coloops];
+      Return[(lambda - 1) MatroidCharacteristicPolynomialRecursive[MatroidContract[matroid, {e}], lambda]];
+    ];
+    e = First[ground];
+    MatroidCharacteristicPolynomialRecursive[MatroidDelete[matroid, {e}], lambda] -
+      MatroidCharacteristicPolynomialRecursive[MatroidContract[matroid, {e}], lambda]
+  ];
 
 StrictlySubmodularQ[f_, ground_List] :=
   Module[{subsets, incomparablePairs},

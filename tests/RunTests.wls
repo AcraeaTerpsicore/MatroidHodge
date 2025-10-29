@@ -69,6 +69,38 @@ tests = {
     TestID -> "Piecewise linear alpha/beta values"
   ],
   VerificationTest[
+    Simplify[MatroidCharacteristicPolynomialRecursive[uniformM, \[Lambda]] - MatroidCharacteristicPolynomial[uniformM, \[Lambda]]] == 0,
+    True,
+    TestID -> "Characteristic polynomial via recursion"
+  ],
+  VerificationTest[
+    Simplify[
+      MatroidCharacteristicPolynomial[uniformM, \[Lambda]] -
+      (MatroidCharacteristicPolynomial[MatroidDelete[uniformM, {0}], \[Lambda]] -
+       MatroidCharacteristicPolynomial[MatroidContract[uniformM, {0}], \[Lambda]])
+    ] == 0,
+    True,
+    TestID -> "Deletion-contraction identity"
+  ],
+  VerificationTest[
+    Module[{tr = MatroidTruncation[uniformM, 2], ref = MatroidFromBases[Subsets[Range[0, 3], {2}]]},
+      tr["Rank"] == 2 && Simplify[MatroidCharacteristicPolynomial[tr, \[Lambda]] - MatroidCharacteristicPolynomial[ref, \[Lambda]]] == 0
+    ],
+    True,
+    TestID -> "Truncation characteristic polynomial"
+  ],
+  VerificationTest[
+    Module[{mA = MatroidFromBases[{{0}, {1}}], mB = MatroidFromBases[Subsets[{2, 3, 4}, {2}]], direct},
+      direct = MatroidDirectSum[mA, mB];
+      Simplify[
+        MatroidCharacteristicPolynomial[direct, \[Lambda]] -
+        Expand[MatroidCharacteristicPolynomial[mA, \[Lambda]] MatroidCharacteristicPolynomial[mB, \[Lambda]]]
+      ] == 0
+    ],
+    True,
+    TestID -> "Direct sum characteristic polynomial"
+  ],
+  VerificationTest[
     (MatroidLogConcavityReport[uniformM]["MuLogConcaveQ"] && MatroidLogConcavityReport[uniformM]["IndependentLogConcaveQ"]),
     True,
     TestID -> "Log-concavity report"

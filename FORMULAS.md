@@ -80,3 +80,28 @@
     1 & \text{otherwise}.
   \end{cases}
   $$
+
+- Restriction, contraction, truncation rank functions:
+  $$
+  \mathrm{rk}_{\mathrm{M}|S}(I) = \mathrm{rk}_{\mathrm{M}}(I),
+  \qquad
+  \mathrm{rk}_{\mathrm{M}/S}(I) = \mathrm{rk}_{\mathrm{M}}(I \cup S) - \mathrm{rk}_{\mathrm{M}}(S),
+  $$
+  $$
+  \mathrm{rk}_{\mathrm{tr}_t(\mathrm{M})}(I) = \min(\mathrm{rk}_{\mathrm{M}}(I), t).
+  $$
+
+- Direct sum characteristic polynomial:
+  $$
+  \chi_{\mathrm{M}_1 \oplus \mathrm{M}_2}(\lambda) = \chi_{\mathrm{M}_1}(\lambda)\,\chi_{\mathrm{M}_2}(\lambda).
+  $$
+
+- Deletion–contraction recurrence:
+  $$
+  \chi_{\mathrm{M}}(\lambda) =
+  \begin{cases}
+    \chi_{\mathrm{M} \setminus e}(\lambda) & \text{if $e$ is a loop},\\[4pt]
+    (\lambda - 1)\,\chi_{\mathrm{M} / e}(\lambda) & \text{if $e$ is a coloop},\\[4pt]
+    \chi_{\mathrm{M} \setminus e}(\lambda) - \chi_{\mathrm{M} / e}(\lambda) & \text{otherwise}.
+  \end{cases}
+  $$
