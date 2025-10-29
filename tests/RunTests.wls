@@ -84,6 +84,16 @@ tests = {
     TestID -> "Chow ring degree association input"
   ],
   VerificationTest[
+    MatroidChowRingDegree[uniformM, MatroidChowGenerator[{0}] * MatroidChowGenerator[{0, 1}]] == 1,
+    True,
+    TestID -> "Chow ring degree generator expression"
+  ],
+  VerificationTest[
+    MatroidChowRingDegree[uniformM, MatroidChowGenerator[{0}]^2] == 0,
+    True,
+    TestID -> "Chow ring degree power expression"
+  ],
+  VerificationTest[
     Simplify[MatroidCharacteristicPolynomialRecursive[uniformM, \[Lambda]] - MatroidCharacteristicPolynomial[uniformM, \[Lambda]]] == 0,
     True,
     TestID -> "Characteristic polynomial via recursion"

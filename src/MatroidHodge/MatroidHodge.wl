@@ -34,6 +34,8 @@ MatroidBergmanMinkowskiWeight::usage =
   "MatroidBergmanMinkowskiWeight[matroid] gives the fundamental Minkowski weight on maximal cones.";
 MatroidPiecewiseLinearClass::usage =
   "MatroidPiecewiseLinearClass[matroid, type, element] returns a ray-wise description of the α/β piecewise linear classes.";
+MatroidChowGenerator::usage =
+  "MatroidChowGenerator[flat] symbolically denotes the Chow ring generator associated to the flat.";
 MatroidRestriction::usage =
   "MatroidRestriction[matroid, subset] returns the restriction of the matroid to the given subset.";
 MatroidDelete::usage =
@@ -399,23 +401,39 @@ MatroidCharacteristicPolynomialRecursive[matroid_Association, lambda_] :=
       MatroidCharacteristicPolynomialRecursive[MatroidContract[matroid, {e}], lambda]
   ];
 
+matroidMonomialFactors[matroid_Association, 1] := {};
+
+matroidMonomialFactors[matroid_Association, monomial_List] := monomial;
+
+matroidMonomialFactors[matroid_Association, monomial_Association] :=
+  Module[{invalid = Select[monomial, ! (IntegerQ[#] && # >= 0) &], result},
+    If[invalid =!= {},
+      Message[MatroidChowRingDegree::exp, Keys[invalid]];
+      Return[$Failed]
+    ];
+    result = Flatten[Table[key, {monomial[key]}] & /@ Keys[monomial], 1];
+    result
+  ];
+
+matroidMonomialFactors[matroid_Association, MatroidChowGenerator[flat_List]] :=
+  {normalizeSubset[flat, matroid["GroundSet"]]};
+
+matroidMonomialFactors[matroid_Association, Power[expr_, n_Integer?NonNegative]] :=
+  Module[{factors},
+    If[n == 0, Return[{}]];
+    factors = Table[matroidMonomialFactors[matroid, expr], {n}];
+    If[MemberQ[factors, $Failed], $Failed, Flatten[factors, 1]]
+  ];
+
+matroidMonomialFactors[matroid_Association, Times[expr__]] :=
+  Module[{factors = matroidMonomialFactors[matroid, #] & /@ {expr}},
+    If[MemberQ[factors, $Failed], $Failed, Flatten[factors, 1]]
+  ];
+
 matroidMonomialFactors[matroid_Association, monomial_] :=
-  Which[
-    ListQ[monomial], monomial,
-    AssociationQ[monomial],
-      If[!VectorQ[Values[monomial], (IntegerQ[#] && # >= 0) &],
-        Message[MatroidChowRingDegree::exp, Keys[Select[monomial, ! (IntegerQ[#] && # >= 0) &]]];
-        Return[$Failed]
-      ];
-      Flatten[
-        Table[#,
-          {monomial[#]}
-        ] & /@ Keys[monomial],
-        1
-      ],
-    True,
-      Message[MatroidChowRingDegree::arg];
-      $Failed
+  Module[{},
+    Message[MatroidChowRingDegree::arg];
+    $Failed
   ];
 
 MatroidChowRingDegree[matroid_Association, monomial_] :=

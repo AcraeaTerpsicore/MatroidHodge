@@ -38,6 +38,8 @@
   $$
   where the sums run over nonempty proper flats $F$ and are independent of the chosen element $i \in E$.
 
+We write $\operatorname{Chow}(F)$ (implemented as `MatroidChowGenerator[F]`) for the generator $x_F$ corresponding to the flat $F$.
+
 - Degree map and intersection pairing:
   $$
   \deg \colon A^r(\mathrm{M}) \longrightarrow \mathbb{Z},
