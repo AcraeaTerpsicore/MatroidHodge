@@ -49,6 +49,8 @@ We write $\operatorname{Chow}(F)$ (implemented as `MatroidChowGenerator[F]`) for
 
 - The product $x_{F_1}\cdots x_{F_r}$ has nonzero degree if and only if the flats form an initial descending flag with $\operatorname{rk}(F_i)=i$ for all $i$, in which case the degree equals $1$.
 
+- For symbolic expressions, interpret $x_{F_1}^{e_1}\cdots x_{F_k}^{e_k}$ as repeated factors of $\operatorname{Chow}(F_i)$. The degree vanishes unless the total exponent sum equals $r$ and the multiset of flats refines to a maximal chain.
+
 - Hodge–Riemann realisation of the reduced characteristic polynomial:
   $$
   \mu^k(\mathrm{M}) = \deg\!\left(\alpha_{\mathrm{M}}^{\,r-k} \beta_{\mathrm{M}}^{\,k}\right) \quad \text{for } 0 \leq k \leq r.

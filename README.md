@@ -57,7 +57,7 @@ All tests should succeed; refer to `TEST_SUMMARY.md` for a synopsis.
 - The code targets small to medium ground sets; algorithms such as flag enumeration use combinatorial search that scales exponentially with the number of flats.
 - `MatroidInitialDescendingFlags` follows the initial/descending flag definition from the paper, filtering chains by rank increments and strictly decreasing minima.
 - The Chow ring presentation mirrors the Feichtner–Yuzvinsky generators and relations and is delivered as symbolic data suitable for downstream algebraic manipulation.
-- `MatroidChowRingDegree` evaluates generator monomials supplied as lists, associations, or products of `MatroidChowGenerator`; it returns $1$ precisely for top-degree chains forming maximal flags and $0$ otherwise.
+- `MatroidChowRingDegree` accepts monomials supplied as lists, exponent associations, or symbolic expressions built from `MatroidChowGenerator[flat]`. It returns $1$ precisely for top-degree chains forming maximal flags and $0$ otherwise, enabling quick verification of intersection numbers.
 
 For additional formal statements, see the formulas collected in `FORMULAS.md`.
 
