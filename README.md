@@ -1,11 +1,12 @@
 # MatroidHodge
 
-This project provides a Wolfram Language implementation of the combinatorial Hodge theory constructions developed in *Hodge theory for combinatorial geometries* (arXiv:1511.02888). It supplements the reference text with executable code that:
+This project provides a Wolfram Language implementation of the combinatorial Hodge theory constructions developed in [*Hodge theory for combinatorial geometries*](https://arxiv.org/pdf/1511.02888) (arXiv:1511.02888). It supplements the reference text with executable code that:
 
 - models loopless matroids from bases or abstract rank functions;
 - enumerates flats, independent sets, closures, and characteristic polynomials;
 - computes the reduced characteristic polynomial coefficients via initial descending flags;
 - assembles the Feichtner–Yuzvinsky Chow ring presentation and checks log-concavity certificates;
+- constructs the Bergman fan: rays, cones, Minkowski weights, and α/β piecewise-linear classes;
 - links the intersection products $\deg(\alpha_\mathrm{M}^{r-k}\beta_\mathrm{M}^k)$ to the reduced characteristic polynomial coefficients.
 
 ## Repository layout
@@ -52,3 +53,12 @@ All tests should succeed; refer to `TEST_SUMMARY.md` for a synopsis.
 - The Chow ring presentation mirrors the Feichtner–Yuzvinsky generators and relations and is delivered as symbolic data suitable for downstream algebraic manipulation.
 
 For additional formal statements, see the formulas collected in `FORMULAS.md`.
+
+## Future Extensions
+
+- Add verification routines for Poincaré duality, hard Lefschetz, and Hodge–Riemann relations (Sections 6–8) via numerical linear algebra.
+- Support α/β nef cone exploration, including testing amplifier cones and convex representatives (Section 9).
+- Provide characteristic polynomial computations for minors, truncations, and direct sums alongside deletion–contraction recurrences.
+- Expose intersection number evaluation using the degree map for arbitrary monomials in the Chow ring presentation.
+- Automate the reduced characteristic polynomial identification with intersection products for varying matroid families.
+- Encode tropical intersection operations on the Bergman fan to recover additional Minkowski weights and products.

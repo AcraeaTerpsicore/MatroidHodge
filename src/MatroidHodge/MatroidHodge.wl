@@ -26,6 +26,14 @@ MatroidInitialDescendingFlags::usage =
   "MatroidInitialDescendingFlags[matroid, k] gives initial descending flags of length k.";
 MatroidChowRingPresentation::usage =
   "MatroidChowRingPresentation[matroid] returns the generators and defining relations of the Chow ring.";
+MatroidBergmanRays::usage =
+  "MatroidBergmanRays[matroid] returns the Bergman fan rays as vectors indexed by nonempty proper flats.";
+MatroidBergmanFanCones::usage =
+  "MatroidBergmanFanCones[matroid] lists cones of the Bergman fan with their generators and lineality space.";
+MatroidBergmanMinkowskiWeight::usage =
+  "MatroidBergmanMinkowskiWeight[matroid] gives the fundamental Minkowski weight on maximal cones.";
+MatroidPiecewiseLinearClass::usage =
+  "MatroidPiecewiseLinearClass[matroid, type, element] returns a ray-wise description of the α/β piecewise linear classes.";
 StrictlySubmodularQ::usage =
   "StrictlySubmodularQ[f, groundSet] tests whether f satisfies strict submodularity on incomparable subsets.";
 SequenceLogConcaveQ::usage =
@@ -40,7 +48,8 @@ MatroidAlphaMuAgreementQ::usage =
 Begin["`Private`"];
 
 ClearAll[
-  normalizeSubset, validateGroundElements, ensureLooplessRank
+  normalizeSubset, validateGroundElements, ensureLooplessRank,
+  bergmanRayVector, nestedFlagQ
 ];
 
 normalizeSubset[subset_, ground_] :=
@@ -212,6 +221,71 @@ MatroidChowRingPresentation[matroid_Association] :=
       "LinearRelations" -> linearRelations
     |>
   ];
+
+bergmanRayVector[ground_List, flat_List] :=
+  Module[{indicator, avg},
+    indicator = Table[If[MemberQ[flat, e], 1, 0], {e, ground}];
+    avg = Mean[indicator];
+    indicator - avg
+  ];
+
+nestedFlagQ[flag_List] :=
+  And @@ Thread[Most[flag] \[Subset] Rest[flag]];
+
+MatroidBergmanRays[matroid_Association] :=
+  Module[{ground = matroid["GroundSet"], flats = MatroidNonemptyProperFlats[matroid]},
+    AssociationThread[
+      flats,
+      bergmanRayVector[ground, #] & /@ flats
+    ]
+  ];
+
+MatroidBergmanFanCones[matroid_Association] :=
+  Module[{rays = MatroidBergmanRays[matroid], ground = matroid["GroundSet"], r = matroid["Rank"] - 1,
+    orderedFlats, lineality},
+    orderedFlats = Keys[rays];
+    lineality = ConstantArray[1, Length[ground]];
+    Table[
+      <|
+        "Flats" -> flag,
+        "Generators" -> (rays /@ flag),
+        "Dimension" -> Length[flag],
+        "Lineality" -> {lineality}
+      |>,
+      {flag,
+        Select[
+          Subsets[orderedFlats, {1, r}],
+          nestedFlagQ
+        ]
+      }
+    ]
+  ];
+
+MatroidBergmanMinkowskiWeight[matroid_Association] :=
+  Module[{cones = MatroidBergmanFanCones[matroid], topDim = matroid["Rank"] - 1},
+    AssociationThread[
+      Lookup[#, "Flats"] & /@ Select[cones, #["Dimension"] == topDim &],
+      ConstantArray[1, Count[cones, _?(#["Dimension"] == topDim &)]]
+    ]
+  ];
+
+MatroidPiecewiseLinearClass[matroid_Association, type_: "Alpha", element_: Automatic] :=
+  Module[{ground = matroid["GroundSet"], rays = MatroidBergmanRays[matroid], selected, evaluator},
+    selected = If[element === Automatic, First[ground], element];
+    If[!MemberQ[ground, selected],
+      Message[MatroidPiecewiseLinearClass::elem, selected];
+      Return[$Failed]
+    ];
+    evaluator = Switch[type,
+      "Alpha", If[MemberQ[#, selected], 1, 0] &,
+      "Beta", If[MemberQ[#, selected], 0, 1] &,
+      _, Message[MatroidPiecewiseLinearClass::type, type]; Return[$Failed]
+    ];
+    AssociationThread[Keys[rays], evaluator /@ Keys[rays]]
+  ];
+
+MatroidPiecewiseLinearClass::elem = "Element `1` is not in the ground set.";
+MatroidPiecewiseLinearClass::type = "Unsupported class type `1`. Use \"Alpha\" or \"Beta\".";
 
 StrictlySubmodularQ[f_, ground_List] :=
   Module[{subsets, incomparablePairs},

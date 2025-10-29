@@ -42,6 +42,33 @@ tests = {
     TestID -> "Alpha/Beta degrees match mu"
   ],
   VerificationTest[
+    Sort[Keys[MatroidBergmanRays[uniformM]]] == Sort[MatroidNonemptyProperFlats[uniformM]],
+    True,
+    TestID -> "Bergman rays indexed by flats"
+  ],
+  VerificationTest[
+    Module[{cones = MatroidBergmanFanCones[uniformM], dim = uniformM["Rank"] - 1},
+      AllTrue[cones, And @@ Thread[Most[#["Flats"]] \[Subset] Rest[#["Flats"]]] &] &&
+      Count[cones, _?(#["Dimension"] == dim &)] > 0
+    ],
+    True,
+    TestID -> "Bergman fan cones"
+  ],
+  VerificationTest[
+    With[{weights = MatroidBergmanMinkowskiWeight[uniformM]},
+      And @@ (weights[#] == 1 & /@ Keys[weights])
+    ],
+    True,
+    TestID -> "Minkowski weights on maximal cones"
+  ],
+  VerificationTest[
+    With[{alpha = MatroidPiecewiseLinearClass[uniformM, "Alpha", 1], beta = MatroidPiecewiseLinearClass[uniformM, "Beta", 1]},
+      alpha[{1}] == 1 && beta[{1}] == 0
+    ],
+    True,
+    TestID -> "Piecewise linear alpha/beta values"
+  ],
+  VerificationTest[
     (MatroidLogConcavityReport[uniformM]["MuLogConcaveQ"] && MatroidLogConcavityReport[uniformM]["IndependentLogConcaveQ"]),
     True,
     TestID -> "Log-concavity report"

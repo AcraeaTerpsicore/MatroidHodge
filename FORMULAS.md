@@ -49,3 +49,34 @@
   $$
   \mu^k(\mathrm{M}) = \deg\!\left(\alpha_{\mathrm{M}}^{\,r-k} \beta_{\mathrm{M}}^{\,k}\right) \quad \text{for } 0 \leq k \leq r.
   $$
+
+- Bergman fan rays (ambient subspace $\mathbf{1}^\perp \subset \mathbb{R}^{E}$):
+  $$
+  v_F = \mathbf{e}_F - \frac{|F|}{|E|}\mathbf{e}_E,
+  \qquad
+  \mathbf{e}_F = \sum_{i \in F} \mathbf{e}_i.
+  $$
+
+- Fundamental Minkowski weight on maximal cones (flags $\mathscr{F}$):
+  $$
+  \omega_{\mathrm{M}}(\sigma_{\mathscr{F}}) =
+  \begin{cases}
+    1 & \text{if } \mathscr{F} \text{ is a maximal flag of nonempty proper flats},\\
+    0 & \text{otherwise}.
+  \end{cases}
+  $$
+
+- α/β piecewise-linear classes on the Bergman fan rays:
+  $$
+  \alpha_{\mathrm{M}}(v_F) =
+  \begin{cases}
+    1 & \text{if } i \in F,\\
+    0 & \text{otherwise},
+  \end{cases}
+  \qquad
+  \beta_{\mathrm{M}}(v_F) =
+  \begin{cases}
+    0 & \text{if } i \in F,\\
+    1 & \text{otherwise}.
+  \end{cases}
+  $$
